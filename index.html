@@ -1,0 +1,338 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>IconText – foto jadi simbol dan emoji</title>
+<meta name="description" content="IconText mengubah foto menjadi seni braille, blok, ASCII, simbol kustom, atau mosaik emoji dengan rasio asli foto terjaga.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%23050205'/%3E%3Ctext x='16' y='24' font-size='22' text-anchor='middle' fill='%23ff5fa8'%3E字%3C/text%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Zen+Dots&family=Zen+Kaku+Gothic+New:wght@400;700&family=Noto+Sans+Symbols+2&display=swap" rel="stylesheet">
+<style>
+:root{--ink:#040104;--pink:#ff5fa8;--hot:#ff2d87;--pale:#ffd9ea;--mute:#b98aa5;--line:rgba(255,120,185,.4);--glass:rgba(255,95,170,.075);--cut:14px}
+*{box-sizing:border-box;margin:0}
+html{background:var(--ink);color:var(--pale);font:400 15px/1.55 "Zen Kaku Gothic New",system-ui,sans-serif}
+body{min-height:100vh;background:
+ radial-gradient(900px 520px at 85% -8%,rgba(255,45,135,.28),transparent 70%),
+ radial-gradient(700px 480px at -5% 105%,rgba(255,95,168,.18),transparent 70%),
+ repeating-linear-gradient(0deg,rgba(255,255,255,.025) 0 1px,transparent 1px 4px),var(--ink);overflow-x:hidden}
+body::before{content:"変換";position:fixed;right:-.08em;top:10vh;font:700 38vw/1 "Zen Kaku Gothic New";color:rgba(255,95,168,.045);writing-mode:vertical-rl;pointer-events:none;z-index:0}
+.wrap{position:relative;z-index:1;max-width:1320px;margin:0 auto;padding:18px 18px 40px}
+.glass{position:relative;background:linear-gradient(160deg,rgba(255,120,190,.12),var(--glass) 40%,rgba(255,45,135,.05));border:1px solid var(--line);backdrop-filter:blur(16px) saturate(1.3);-webkit-backdrop-filter:blur(16px) saturate(1.3);box-shadow:inset 0 1px 0 rgba(255,255,255,.16),0 18px 50px rgba(0,0,0,.55);clip-path:polygon(var(--cut) 0,100% 0,100% calc(100% - var(--cut)),calc(100% - var(--cut)) 100%,0 100%,0 var(--cut))}
+.glass::after{content:"";position:absolute;right:9px;bottom:9px;width:22px;height:22px;background:linear-gradient(135deg,transparent 48%,var(--pink) 48% 56%,transparent 56% 70%,var(--pink) 70% 78%,transparent 78%);opacity:.7;pointer-events:none}
+header.glass{display:flex;align-items:center;gap:16px;padding:14px 20px;margin-bottom:16px}
+.logo{width:54px;height:54px;flex:none;display:grid;place-items:center;font:700 26px "Zen Kaku Gothic New";color:var(--ink);background:linear-gradient(145deg,var(--pale),var(--pink) 55%,var(--hot));clip-path:polygon(25% 0,75% 0,100% 50%,75% 100%,25% 100%,0 50%);box-shadow:0 0 30px var(--hot)}
+h1{font:400 clamp(26px,4.4vw,44px)/1 "Zen Dots",sans-serif;letter-spacing:.04em;text-shadow:0 0 22px rgba(255,45,135,.7)}
+h1 small{font:400 13px "Zen Kaku Gothic New";letter-spacing:0;color:var(--mute);display:block;margin-top:6px;text-shadow:none}
+.lamp{margin-left:auto;display:flex;align-items:center;gap:8px;color:var(--mute);font-size:13px}
+.lamp i{width:10px;height:10px;border-radius:50%;background:#4a1e36;box-shadow:0 0 0 2px rgba(255,95,168,.3)}
+.lamp.on i{background:var(--hot);box-shadow:0 0 12px var(--hot),0 0 0 2px var(--pink)}
+.hazard{height:6px;background:repeating-linear-gradient(-45deg,var(--pink) 0 8px,var(--ink) 8px 16px);opacity:.75}
+main{display:grid;grid-template-columns:minmax(300px,380px) 1fr;gap:16px;align-items:start}
+@media(max-width:900px){main{grid-template-columns:1fr}}
+.panel{padding:16px 18px 22px}
+.panel>h2{font:700 15px "Zen Kaku Gothic New";display:flex;align-items:center;gap:10px;margin-bottom:12px}
+.panel>h2 b{font:400 20px "Zen Dots";color:var(--pink);text-shadow:0 0 12px var(--hot)}
+.panel>h2 em{font-style:normal;color:var(--mute);font-weight:400;font-size:13px;margin-left:auto}
+.seg{display:grid;grid-template-columns:repeat(5,1fr);gap:4px;margin-bottom:14px}
+.seg button{font:700 13px "Zen Kaku Gothic New";color:var(--pale);background:rgba(255,95,168,.08);border:1px solid var(--line);padding:9px 2px;cursor:pointer;clip-path:polygon(7px 0,100% 0,100% calc(100% - 7px),calc(100% - 7px) 100%,0 100%,0 7px);transition:background .15s}
+.seg button:hover{background:rgba(255,95,168,.2)}
+.seg button[aria-pressed=true]{background:linear-gradient(135deg,var(--pink),var(--hot));color:var(--ink);border-color:var(--pale)}
+:focus-visible{outline:2px solid var(--pale);outline-offset:2px}
+.row{margin:11px 0}
+.row label,.row .lab{display:flex;justify-content:space-between;font-size:13px;color:var(--mute);margin-bottom:3px}
+.row output{color:var(--pale);font-variant-numeric:tabular-nums}
+input[type=range]{width:100%;height:22px;background:none;-webkit-appearance:none;appearance:none}
+input[type=range]::-webkit-slider-runnable-track{height:4px;background:linear-gradient(90deg,var(--hot),rgba(255,120,185,.25));border-radius:0}
+input[type=range]::-moz-range-track{height:4px;background:linear-gradient(90deg,var(--hot),rgba(255,120,185,.25))}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:14px;height:20px;margin-top:-8px;background:var(--pale);border:2px solid var(--hot);clip-path:polygon(0 0,100% 0,100% 70%,50% 100%,0 70%)}
+input[type=range]::-moz-range-thumb{width:12px;height:18px;background:var(--pale);border:2px solid var(--hot);border-radius:0}
+.tg{display:flex;flex-wrap:wrap;gap:8px 16px;margin:12px 0}
+.tg label{display:flex;align-items:center;gap:7px;font-size:14px;cursor:pointer}
+.tg input{accent-color:var(--hot);width:16px;height:16px}
+input[type=text],select{width:100%;padding:9px 10px;font:inherit;color:var(--pale);background:rgba(0,0,0,.45);border:1px solid var(--line);border-radius:0}
+select option{background:#1b0a14}
+.hide{display:none!important}
+.btns{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:16px}
+.btn{font:700 14px "Zen Kaku Gothic New";color:var(--pale);background:rgba(255,95,168,.1);border:1px solid var(--line);padding:11px 8px;cursor:pointer;clip-path:polygon(9px 0,100% 0,100% calc(100% - 9px),calc(100% - 9px) 100%,0 100%,0 9px)}
+.btn:hover{background:rgba(255,95,168,.24)}
+.btn.main{grid-column:1/-1;background:linear-gradient(135deg,var(--pink),var(--hot));color:var(--ink);font-size:15px}
+.btn:disabled{opacity:.35;cursor:not-allowed}
+.stage{display:grid;gap:16px}
+.frame{position:relative;background:#000;border:1px solid var(--line);min-height:240px;display:grid;place-items:center;overflow:hidden}
+.frame::before,.frame::after{content:"";position:absolute;width:26px;height:26px;border:2px solid var(--pink);pointer-events:none;z-index:2}
+.frame::before{left:6px;top:6px;border-right:0;border-bottom:0}
+.frame::after{right:6px;bottom:6px;border-left:0;border-top:0}
+#out{display:block;width:100%;height:auto}
+.scan{position:absolute;left:0;right:0;top:0;height:3px;background:var(--hot);box-shadow:0 0 22px 6px var(--hot);opacity:0;z-index:3;pointer-events:none}
+.scan.go{animation:sweep .7s ease-out}
+@keyframes sweep{0%{top:0;opacity:1}100%{top:100%;opacity:0}}
+.drop{display:grid;gap:6px;place-items:center;text-align:center;padding:36px 20px;cursor:pointer;width:100%;color:var(--mute)}
+.drop strong{font:400 22px "Zen Dots";color:var(--pale)}
+.drop.over{background:rgba(255,45,135,.18)}
+.two{display:grid;grid-template-columns:minmax(180px,300px) 1fr;gap:16px}
+@media(max-width:620px){.two{grid-template-columns:1fr}}
+#orig{max-width:100%;max-height:300px;display:block}
+.stats{display:grid;gap:7px;font-size:13.5px;align-content:start}
+.stats div{display:flex;justify-content:space-between;gap:12px;border-bottom:1px dashed rgba(255,120,185,.25);padding-bottom:5px}
+.stats span:first-child{color:var(--mute)}
+.stats b{font-variant-numeric:tabular-nums;font-weight:700;text-align:right}
+#toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%) translateY(30px);opacity:0;background:var(--hot);color:var(--ink);font-weight:700;padding:10px 18px;clip-path:polygon(10px 0,100% 0,calc(100% - 10px) 100%,0 100%);transition:.25s;z-index:9;max-width:90vw}
+#toast.show{opacity:1;transform:translateX(-50%)}
+footer{margin-top:22px;text-align:center;color:var(--mute);font-size:12.5px}
+@media(prefers-reduced-motion:reduce){.scan.go{animation:none}#toast{transition:none}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header class="glass">
+  <div class="logo" aria-hidden="true">字</div>
+  <h1>IconText<small>Foto jadi simbol dan emoji, ukuran dan rasio tetap sama dengan aslinya.</small></h1>
+  <div class="lamp" id="lamp"><i></i><span id="lampTxt">Menunggu foto</span></div>
+</header>
+<div class="hazard" aria-hidden="true" style="margin-bottom:16px"></div>
+
+<main>
+<section class="glass panel" aria-label="Pengaturan">
+  <h2><b>設定</b>Pengaturan</h2>
+  <div class="seg" role="group" aria-label="Jenis simbol">
+    <button data-mode="braille" aria-pressed="true">Braille</button>
+    <button data-mode="block" aria-pressed="false">Blok</button>
+    <button data-mode="ascii" aria-pressed="false">ASCII</button>
+    <button data-mode="custom" aria-pressed="false">Simbol</button>
+    <button data-mode="emoji" aria-pressed="false">Emoji</button>
+  </div>
+  <div class="row"><label for="cols">Lebar (karakter)<output id="o_cols"></output></label><input id="cols" type="range" min="20" max="300" step="1" value="90"></div>
+  <div class="row"><label for="ca">Rasio sel lebar:tinggi<output id="o_ca"></output></label><input id="ca" type="range" min="0.3" max="1.2" step="0.01" value="0.5"></div>
+  <div class="row"><label for="br">Kecerahan<output id="o_br"></output></label><input id="br" type="range" min="-0.5" max="0.5" step="0.01" value="0"></div>
+  <div class="row"><label for="ct">Kontras<output id="o_ct"></output></label><input id="ct" type="range" min="0.5" max="2.5" step="0.01" value="1"></div>
+  <div class="row"><label for="ga">Gamma<output id="o_ga"></output></label><input id="ga" type="range" min="0.4" max="2.5" step="0.01" value="1"></div>
+  <div class="row bin"><label for="thr">Ambang titik<output id="o_thr"></output></label><input id="thr" type="range" min="10" max="245" step="1" value="128"></div>
+  <div class="row sym hide"><label for="chars">Simbol yang dipakai</label><input id="chars" type="text" value="█▓▒░ " spellcheck="false" autocomplete="off"></div>
+  <div class="row emo hide"><label for="eset">Palet emoji</label><select id="eset"><option value="kotak">Kotak warna (9)</option><option value="campur" selected>Campuran (±40)</option></select></div>
+  <div class="tg">
+    <label class="bin"><input id="dither" type="checkbox" checked>Dithering</label>
+    <label><input id="invert" type="checkbox">Balik terang-gelap</label>
+    <label class="col"><input id="color" type="checkbox">Berwarna</label>
+    <label><input id="light" type="checkbox">Latar terang</label>
+  </div>
+  <div class="btns">
+    <button class="btn main" id="bPng" disabled>Unduh PNG (ukuran asli foto)</button>
+    <button class="btn" id="bCopy" disabled>Salin teks</button>
+    <button class="btn" id="bTxt" disabled>Unduh TXT</button>
+    <button class="btn" id="bPick" style="grid-column:1/-1">Ganti foto</button>
+  </div>
+  <input id="file" type="file" accept="image/*" class="hide">
+</section>
+
+<div class="stage">
+  <section class="glass panel" aria-label="Hasil">
+    <h2><b>出力</b>Hasil<em id="mode_lbl"></em></h2>
+    <div class="frame" id="frame">
+      <label class="drop" id="drop" tabindex="0" for="file"><strong>写真を置く</strong><span>Jatuhkan foto di sini, tempel (Ctrl+V), atau ketuk untuk memilih.</span></label>
+      <canvas id="out" class="hide" role="img" aria-label="Hasil konversi foto menjadi simbol"></canvas>
+      <div class="scan" id="scan"></div>
+    </div>
+  </section>
+  <section class="glass panel" aria-label="Foto asli dan ukuran">
+    <h2><b>入力</b>Foto asli<em>pemeriksaan ukuran</em></h2>
+    <div class="two">
+      <div class="frame" style="min-height:120px"><img id="orig" alt="Foto asli" class="hide"><span id="origEmpty" style="color:var(--mute);padding:20px">Belum ada foto</span></div>
+      <div class="stats" id="stats"></div>
+    </div>
+  </section>
+</div>
+</main>
+<footer>IconText berjalan penuh di browser Anda. Foto tidak diunggah ke server mana pun.</footer>
+</div>
+<div id="toast" role="status"></div>
+
+<script>
+"use strict";
+const $=s=>document.querySelector(s);
+const FONT='"Noto Sans Symbols 2","Apple Braille","Segoe UI Symbol","DejaVu Sans Mono",Menlo,monospace';
+const EMO='"Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif';
+const ASCII=" .'`^\",:;Il!i><~+_-?][}{1)(|\\/tfjrxnuvczXYUJCLQ0OZmwqpdbkhao*#MW&8%B@$";
+const ESETS={kotak:"🟥🟧🟨🟩🟦🟪🟫⬛⬜",campur:"🟥🟧🟨🟩🟦🟪🟫⬛⬜❤️🧡💛💚💙💜🤎🖤🤍🍎🍊🍋🍏🫐🍇🍓🍑🍒🌸🌼🌿🌊🌙⭐🔥❄️🍫🍄🐷🐥🐸"};
+const MODE_CA={braille:.5,block:.5,ascii:.5,custom:.5,emoji:1};
+const MODE_NAME={braille:"Braille 2×4 titik",block:"Setengah blok",ascii:"ASCII terukur",custom:"Simbol kustom",emoji:"Mosaik emoji"};
+const S={src:null,w:0,h:0,mode:"braille",cells:null,cols:0,rows:0,colors:null,text:"",lut:{},emo:{}};
+const clamp=(v,a=0,b=1)=>v<a?a:v>b?b:v;
+const val=id=>+$("#"+id).value, chk=id=>$("#"+id).checked;
+const seg=s=>window.Intl&&Intl.Segmenter?[...new Intl.Segmenter().segment(s)].map(x=>x.segment):Array.from(s);
+
+function toast(m){const t=$("#toast");t.textContent=m;t.classList.add("show");clearTimeout(toast.t);toast.t=setTimeout(()=>t.classList.remove("show"),2600)}
+function lamp(on,txt){$("#lamp").classList.toggle("on",on);$("#lampTxt").textContent=txt}
+
+/* ---------- pengukuran glyph (kepadatan tinta dan warna emoji) ---------- */
+const mc=document.createElement("canvas");mc.width=mc.height=40;const mx=mc.getContext("2d",{willReadFrequently:true});
+function measure(chr,font){
+  mx.clearRect(0,0,40,40);mx.font="30px "+font;mx.textAlign="center";mx.textBaseline="middle";mx.fillStyle="#fff";mx.fillText(chr,20,21);
+  const d=mx.getImageData(0,0,40,40).data;let a=0,r=0,g=0,b=0;
+  for(let i=0;i<d.length;i+=4){const al=d[i+3];a+=al;r+=d[i]*al;g+=d[i+1]*al;b+=d[i+2]*al}
+  return{ink:a/(255*1600),rgb:a?[r/a,g/a,b/a]:[0,0,0],has:a>0};
+}
+function symbolLUT(str){
+  const key=str;if(S.lut[key])return S.lut[key];
+  const list=[...new Set(seg(str))].map(c=>({c,ink:measure(c,FONT).ink}));
+  if(!list.some(x=>x.c===" "))list.push({c:" ",ink:0});
+  list.sort((p,q)=>p.ink-q.ink);
+  const lo=list[0].ink,hi=list[list.length-1].ink,span=hi-lo||1,lut=new Array(256);
+  for(let v=0;v<256;v++){let best=0,bd=9;for(let k=0;k<list.length;k++){const dd=Math.abs((list[k].ink-lo)/span-v/255);if(dd<bd){bd=dd;best=k}}lut[v]=list[best].c}
+  return S.lut[key]=lut;
+}
+function emojiPalette(name){
+  if(S.emo[name])return S.emo[name];
+  const p=seg(ESETS[name]).map(c=>({c,...measure(c,EMO)})).filter(x=>x.has);
+  return S.emo[name]={list:p,cache:new Map()};
+}
+
+/* ---------- gambar ---------- */
+function scaled(w,h,light){
+  let c=S.src;
+  while(c.width>=w*2&&c.height>=h*2){const n=document.createElement("canvas");n.width=Math.max(w,c.width>>1);n.height=Math.max(h,c.height>>1);const x=n.getContext("2d");x.imageSmoothingQuality="high";x.drawImage(c,0,0,n.width,n.height);c=n}
+  const o=document.createElement("canvas");o.width=w;o.height=h;const x=o.getContext("2d",{willReadFrequently:true});
+  x.imageSmoothingQuality="high";x.fillStyle=light?"#fff":"#000";x.fillRect(0,0,w,h);x.drawImage(c,0,0,w,h);
+  return x.getImageData(0,0,w,h).data;
+}
+function toneFn(){
+  const b=val("br"),c=val("ct"),g=1/val("ga");
+  return v=>Math.pow(clamp((v-.5)*c+.5+b),g);
+}
+function lumaGrid(d,n,flip,tone){
+  const g=new Float32Array(n);
+  for(let i=0;i<n;i++){const L=(.2126*d[4*i]+.7152*d[4*i+1]+.0722*d[4*i+2])/255;const v=tone(L);g[i]=flip?1-v:v}
+  return g;
+}
+function binarize(g,W,H,thr,dither){
+  const o=new Uint8Array(W*H);
+  for(let y=0;y<H;y++)for(let x=0;x<W;x++){
+    const i=y*W+x,old=g[i],nw=old>=thr?1:0;o[i]=nw;
+    if(dither){const e=old-nw;
+      if(x+1<W)g[i+1]+=e*7/16;
+      if(y+1<H){if(x>0)g[i+W-1]+=e*3/16;g[i+W]+=e*5/16;if(x+1<W)g[i+W+1]+=e/16}}
+  }
+  return o;
+}
+const BR=[[1,8],[2,16],[4,32],[64,128]];
+
+function convert(){
+  const mode=S.mode,light=chk("light"),flip=light!==chk("invert"),tone=toneFn();
+  const cols=val("cols"),ca=val("ca"),rows=Math.max(1,Math.round(cols*S.h/S.w*ca));
+  const cells=new Array(rows),wantColor=chk("color")&&mode!=="emoji";
+  let colors=null;
+  if(wantColor||mode==="emoji")colors=scaled(cols,rows,light);
+  if(mode==="braille"||mode==="block"){
+    const k=mode==="braille"?4:2,W=mode==="braille"?cols*2:cols,H=rows*k;
+    const d=scaled(W,H,light),o=binarize(lumaGrid(d,W*H,flip,tone),W,H,val("thr")/255,chk("dither"));
+    for(let y=0;y<rows;y++){const r=new Array(cols);
+      for(let x=0;x<cols;x++){
+        if(mode==="braille"){let m=0;for(let dy=0;dy<4;dy++)for(let dx=0;dx<2;dx++)if(o[(y*4+dy)*W+x*2+dx])m|=BR[dy][dx];r[x]=String.fromCharCode(0x2800+m)}
+        else{const t=o[(y*2)*W+x],b=o[(y*2+1)*W+x];r[x]=t&&b?"█":t?"▀":b?"▄":" "}
+      }cells[y]=r}
+  }else if(mode==="emoji"){
+    const pal=emojiPalette($("#eset").value),adj=v=>Math.round(tone(v/255)*255);
+    for(let y=0;y<rows;y++){const r=new Array(cols);
+      for(let x=0;x<cols;x++){const i=4*(y*cols+x);let R=adj(colors[i]),G=adj(colors[i+1]),B=adj(colors[i+2]);
+        if(chk("invert")){R=255-R;G=255-G;B=255-B}
+        const key=(R>>3)<<10|(G>>3)<<5|(B>>3);let e=pal.cache.get(key);
+        if(!e){let bd=1e12;for(const p of pal.list){const dr=R-p.rgb[0],dg=G-p.rgb[1],db=B-p.rgb[2],dd=.3*dr*dr+.59*dg*dg+.11*db*db;if(dd<bd){bd=dd;e=p.c}}pal.cache.set(key,e)}
+        r[x]=e}cells[y]=r}
+  }else{
+    const set=mode==="ascii"?ASCII:($("#chars").value.trim()?$("#chars").value:" █"),lut=symbolLUT(set);
+    const d=scaled(cols,rows,light),g=lumaGrid(d,cols*rows,flip,tone);
+    for(let y=0;y<rows;y++){const r=new Array(cols);for(let x=0;x<cols;x++)r[x]=lut[Math.round(g[y*cols+x]*255)];cells[y]=r}
+  }
+  Object.assign(S,{cells,cols,rows,ca,colors:wantColor?colors:null,light,text:cells.map(r=>r.join("")).join("\n")});
+}
+
+function draw(cv,cw,ch){
+  const ctx=cv.getContext("2d"),{cells,cols,rows,mode,light,colors}=S;
+  ctx.fillStyle=light?"#fff":"#000";ctx.fillRect(0,0,cv.width,cv.height);
+  const emoji=mode==="emoji";
+  ctx.font=emoji?`${Math.min(cw,ch)*.82}px ${EMO}`:`${ch*.92}px ${FONT}`;
+  ctx.textAlign="center";ctx.textBaseline="middle";
+  const ref=mode==="braille"?"⣿":mode==="block"?"█":"M",adv=ctx.measureText(ref).width||cw,sx=emoji?1:cw/adv;
+  ctx.setTransform(sx,0,0,1,0,0);
+  const base=light?"#1a0b14":"#ffd9ea";ctx.fillStyle=base;
+  for(let y=0;y<rows;y++)for(let x=0;x<cols;x++){
+    const c=cells[y][x];if(c===" "||c==="\u2800")continue;
+    if(colors){const i=4*(y*cols+x);ctx.fillStyle=`rgb(${colors[i]},${colors[i+1]},${colors[i+2]})`}
+    ctx.fillText(c,(x*cw+cw/2)/sx,y*ch+ch/2);
+  }
+  ctx.setTransform(1,0,0,1,0,0);
+}
+
+/* ---------- render ---------- */
+let raf=0;
+function schedule(){cancelAnimationFrame(raf);raf=requestAnimationFrame(render)}
+function render(){
+  if(!S.src)return;
+  lamp(true,"Memproses");
+  convert();
+  const cv=$("#out"),ch=18,cw=ch*S.ca;
+  cv.width=Math.round(S.cols*cw);cv.height=S.rows*ch;
+  draw(cv,cv.width/S.cols,ch);
+  cv.classList.remove("hide");$("#drop").classList.add("hide");
+  ["bPng","bCopy","bTxt"].forEach(i=>$("#"+i).disabled=false);
+  stats();lamp(false,"Siap");
+}
+function stats(){
+  const photo=S.w/S.h,res=S.cols*S.ca/S.rows,diff=Math.abs(res/photo-1)*100;
+  const rows=[["Foto asli",`${S.w} × ${S.h} px`],["Grid hasil",`${S.cols} × ${S.rows} karakter`],["Rasio foto",photo.toFixed(4)],["Rasio hasil",res.toFixed(4)],["Selisih rasio",diff.toFixed(2)+"%"],["Jumlah karakter",(S.cols*S.rows).toLocaleString("id-ID")],["Ukuran PNG",`${S.w} × ${S.h} px (sama dengan foto)`]];
+  $("#stats").innerHTML=rows.map(r=>`<div><span>${r[0]}</span><b>${r[1]}</b></div>`).join("");
+}
+
+/* ---------- input foto ---------- */
+function loadFile(f){
+  if(!f||!f.type.startsWith("image/")){toast("File bukan gambar. Pilih JPG, PNG, WebP, atau GIF.");return}
+  const url=URL.createObjectURL(f),img=new Image();
+  img.onload=()=>{
+    const c=document.createElement("canvas");c.width=S.w=img.naturalWidth;c.height=S.h=img.naturalHeight;
+    c.getContext("2d").drawImage(img,0,0);S.src=c;
+    const o=$("#orig");o.src=url;o.classList.remove("hide");$("#origEmpty").classList.add("hide");
+    $("#scan").classList.remove("go");void $("#scan").offsetWidth;$("#scan").classList.add("go");
+    render();toast(`Foto dimuat: ${S.w}×${S.h} px`);
+  };
+  img.onerror=()=>toast("Foto tidak bisa dibaca. Coba format lain.");
+  img.src=url;
+}
+$("#file").addEventListener("change",e=>{loadFile(e.target.files[0]);e.target.value=""});
+$("#bPick").onclick=()=>$("#file").click();
+const dz=$("#frame");
+["dragenter","dragover"].forEach(t=>dz.addEventListener(t,e=>{e.preventDefault();$("#drop").classList.add("over")}));
+["dragleave","drop"].forEach(t=>dz.addEventListener(t,e=>{e.preventDefault();$("#drop").classList.remove("over")}));
+dz.addEventListener("drop",e=>loadFile(e.dataTransfer.files[0]));
+$("#drop").addEventListener("keydown",e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();$("#file").click()}});
+addEventListener("paste",e=>{const it=[...(e.clipboardData?.items||[])].find(i=>i.type.startsWith("image/"));if(it)loadFile(it.getAsFile())});
+
+/* ---------- kontrol ---------- */
+function labels(){["cols","ca","br","ct","ga","thr"].forEach(id=>{$("#o_"+id).textContent=$("#"+id).value})}
+function setMode(m){
+  S.mode=m;document.querySelectorAll(".seg button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.mode===m));
+  $("#ca").value=MODE_CA[m];
+  const bin=m==="braille"||m==="block";
+  document.querySelectorAll(".bin").forEach(e=>e.classList.toggle("hide",!bin));
+  document.querySelectorAll(".sym").forEach(e=>e.classList.toggle("hide",m!=="custom"));
+  document.querySelectorAll(".emo").forEach(e=>e.classList.toggle("hide",m!=="emoji"));
+  document.querySelectorAll(".col").forEach(e=>e.classList.toggle("hide",m==="emoji"));
+  $("#mode_lbl").textContent=MODE_NAME[m];labels();schedule();
+}
+document.querySelectorAll(".seg button").forEach(b=>b.onclick=()=>setMode(b.dataset.mode));
+document.querySelectorAll("input[type=range],input[type=checkbox],#chars,#eset").forEach(e=>e.addEventListener("input",()=>{labels();schedule()}));
+
+/* ---------- ekspor ---------- */
+function save(blob,name){const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),4000)}
+$("#bTxt").onclick=()=>save(new Blob([S.text],{type:"text/plain;charset=utf-8"}),`icontext-${S.mode}.txt`);
+$("#bCopy").onclick=async()=>{try{await navigator.clipboard.writeText(S.text);toast("Teks disalin")}catch{toast("Gagal menyalin. Gunakan Unduh TXT.")}};
+$("#bPng").onclick=()=>{
+  const k=Math.min(1,8192/Math.max(S.w,S.h)),W=Math.round(S.w*k),H=Math.round(S.h*k),c=document.createElement("canvas");
+  c.width=W;c.height=H;draw(c,W/S.cols,H/S.rows);
+  c.toBlob(b=>{save(b,`icontext-${S.mode}-${W}x${H}.png`);toast(k<1?`PNG diperkecil ke ${W}×${H} (batas 8192 px)`:`PNG ${W}×${H} px, sama dengan foto asli`)});
+};
+
+setMode("braille");labels();
+Promise.all([document.fonts.load('30px "Noto Sans Symbols 2"',"⣿█▀"),document.fonts.ready]).catch(()=>{}).then(()=>{S.lut={};S.emo={};if(S.src)schedule()});
+</script>
+</body>
+</html>
