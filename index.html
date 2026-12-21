@@ -52,6 +52,11 @@ input[type=range]::-moz-range-thumb{width:12px;height:18px;background:var(--pale
 .tg input{accent-color:var(--hot);width:16px;height:16px}
 input[type=text],select{width:100%;padding:9px 10px;font:inherit;color:var(--pale);background:rgba(0,0,0,.45);border:1px solid var(--line);border-radius:0}
 select option{background:#1b0a14}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.chip{font:700 12.5px "Zen Kaku Gothic New";color:var(--pale);background:rgba(255,95,168,.1);border:1px solid var(--line);padding:5px 9px;cursor:pointer;clip-path:polygon(6px 0,100% 0,100% calc(100% - 6px),calc(100% - 6px) 100%,0 100%,0 6px)}
+.chip:hover{background:rgba(255,95,168,.26)}
+.hint{font-size:12.5px;color:var(--mute);margin-top:6px}
+#emojis{font-size:18px;letter-spacing:.06em}
 .hide{display:none!important}
 .btns{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:16px}
 .btn{font:700 14px "Zen Kaku Gothic New";color:var(--pale);background:rgba(255,95,168,.1);border:1px solid var(--line);padding:11px 8px;cursor:pointer;clip-path:polygon(9px 0,100% 0,100% calc(100% - 9px),calc(100% - 9px) 100%,0 100%,0 9px)}
@@ -109,7 +114,19 @@ footer{margin-top:22px;text-align:center;color:var(--mute);font-size:12.5px}
   <div class="row"><label for="ga">Gamma<output id="o_ga"></output></label><input id="ga" type="range" min="0.4" max="2.5" step="0.01" value="1"></div>
   <div class="row bin"><label for="thr">Ambang titik<output id="o_thr"></output></label><input id="thr" type="range" min="10" max="245" step="1" value="128"></div>
   <div class="row sym hide"><label for="chars">Simbol yang dipakai</label><input id="chars" type="text" value="█▓▒░ " spellcheck="false" autocomplete="off"></div>
-  <div class="row emo hide"><label for="eset">Palet emoji</label><select id="eset"><option value="kotak">Kotak warna (9)</option><option value="campur" selected>Campuran (±40)</option></select></div>
+  <div class="row emo hide"><label for="eset">Palet emoji</label><select id="eset"><option value="kotak">Kotak warna (9)</option><option value="campur" selected>Campuran (±40)</option><option value="kustom">Kustom (pilih sendiri)</option></select></div>
+  <div class="row emoc hide"><label for="emojis">Emoji pilihan Anda<output id="estat"></output></label>
+    <input id="emojis" type="text" value="🟥🟧🟨🟩🟦🟪🟫⬛⬜❤️💛💚💙💜" spellcheck="false" autocomplete="off" placeholder="Ketik atau tempel emoji">
+    <div class="chips" id="chips" role="group" aria-label="Tambah emoji siap pakai">
+      <button class="chip" data-add="🟥🟧🟨🟩🟦🟪🟫⬛⬜">+ Kotak</button>
+      <button class="chip" data-add="🔴🟠🟡🟢🔵🟣🟤⚫⚪">+ Bulat</button>
+      <button class="chip" data-add="❤️🧡💛💚💙💜🤎🖤🤍">+ Hati</button>
+      <button class="chip" data-add="🍎🍊🍋🍏🫐🍇🍓🍑🍒🍉🥝🍌">+ Buah</button>
+      <button class="chip" data-add="🌸🌼🌿🌊🌙⭐🔥❄️🍄">+ Alam</button>
+      <button class="chip" data-add="🐷🐥🐸🐟🐻🐼🐨🦊">+ Hewan</button>
+      <button class="chip" data-clear="1">Hapus semua</button>
+    </div>
+    <p class="hint">Warna tiap emoji diukur dari font perangkat Anda. Makin beragam warnanya, makin mirip fotonya.</p></div>
   <div class="tg">
     <label class="bin"><input id="dither" type="checkbox" checked>Dithering</label>
     <label><input id="invert" type="checkbox">Balik terang-gelap</label>
@@ -182,9 +199,11 @@ function symbolLUT(str){
   return S.lut[key]=lut;
 }
 function emojiPalette(name){
-  if(S.emo[name])return S.emo[name];
-  const p=seg(ESETS[name]).map(c=>({c,...measure(c,EMO)})).filter(x=>x.has);
-  return S.emo[name]={list:p,cache:new Map()};
+  const str=name==="kustom"?$("#emojis").value:ESETS[name],key=name+"|"+str;
+  if(S.emo[key])return S.emo[key];
+  const all=[...new Set(seg(str).filter(c=>c.trim()))];
+  const list=all.map(c=>({c,...measure(c,EMO)})).filter(x=>x.has);
+  return S.emo[key]={list,cache:new Map(),total:all.length};
 }
 
 /* ---------- gambar ---------- */
@@ -231,7 +250,11 @@ function convert(){
         else{const t=o[(y*2)*W+x],b=o[(y*2+1)*W+x];r[x]=t&&b?"█":t?"▀":b?"▄":" "}
       }cells[y]=r}
   }else if(mode==="emoji"){
-    const pal=emojiPalette($("#eset").value),adj=v=>Math.round(tone(v/255)*255);
+    let pal=emojiPalette($("#eset").value);
+    const used=pal.list.length;
+    $("#estat").textContent=used?`${used} dipakai`+(pal.total>used?`, ${pal.total-used} dilewati`:""):"kosong";
+    if(!used){pal=emojiPalette("kotak");toast("Belum ada emoji valid. Memakai palet Kotak.")}
+    const adj=v=>Math.round(tone(v/255)*255);
     for(let y=0;y<rows;y++){const r=new Array(cols);
       for(let x=0;x<cols;x++){const i=4*(y*cols+x);let R=adj(colors[i]),G=adj(colors[i+1]),B=adj(colors[i+2]);
         if(chk("invert")){R=255-R;G=255-G;B=255-B}
@@ -308,6 +331,7 @@ addEventListener("paste",e=>{const it=[...(e.clipboardData?.items||[])].find(i=>
 
 /* ---------- kontrol ---------- */
 function labels(){["cols","ca","br","ct","ga","thr"].forEach(id=>{$("#o_"+id).textContent=$("#"+id).value})}
+function vis(){document.querySelectorAll(".emoc").forEach(e=>e.classList.toggle("hide",!(S.mode==="emoji"&&$("#eset").value==="kustom")))}
 function setMode(m){
   S.mode=m;document.querySelectorAll(".seg button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.mode===m));
   $("#ca").value=MODE_CA[m];
@@ -315,11 +339,17 @@ function setMode(m){
   document.querySelectorAll(".bin").forEach(e=>e.classList.toggle("hide",!bin));
   document.querySelectorAll(".sym").forEach(e=>e.classList.toggle("hide",m!=="custom"));
   document.querySelectorAll(".emo").forEach(e=>e.classList.toggle("hide",m!=="emoji"));
+  vis();
   document.querySelectorAll(".col").forEach(e=>e.classList.toggle("hide",m==="emoji"));
   $("#mode_lbl").textContent=MODE_NAME[m];labels();schedule();
 }
 document.querySelectorAll(".seg button").forEach(b=>b.onclick=()=>setMode(b.dataset.mode));
-document.querySelectorAll("input[type=range],input[type=checkbox],#chars,#eset").forEach(e=>e.addEventListener("input",()=>{labels();schedule()}));
+document.querySelectorAll("input[type=range],input[type=checkbox],#chars,#eset,#emojis").forEach(e=>e.addEventListener("input",()=>{vis();labels();schedule()}));
+$("#chips").addEventListener("click",e=>{
+  const b=e.target.closest("button");if(!b)return;const t=$("#emojis");
+  if(b.dataset.clear)t.value="";else t.value=[...new Set(seg(t.value+b.dataset.add))].join("");
+  vis();schedule();
+});
 
 /* ---------- ekspor ---------- */
 function save(blob,name){const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),4000)}
