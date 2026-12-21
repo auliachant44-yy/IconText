@@ -36,6 +36,7 @@ main{display:grid;grid-template-columns:minmax(300px,380px) 1fr;gap:16px;align-i
 .panel>h2 em{font-style:normal;color:var(--mute);font-weight:400;font-size:13px;margin-left:auto}
 .seg{display:grid;grid-template-columns:repeat(5,1fr);gap:4px;margin-bottom:14px}
 .seg button{font:700 13px "Zen Kaku Gothic New";color:var(--pale);background:rgba(255,95,168,.08);border:1px solid var(--line);padding:9px 2px;cursor:pointer;clip-path:polygon(7px 0,100% 0,100% calc(100% - 7px),calc(100% - 7px) 100%,0 100%,0 7px);transition:background .15s}
+.seg.d2{grid-template-columns:1fr 1fr}
 .seg button:hover{background:rgba(255,95,168,.2)}
 .seg button[aria-pressed=true]{background:linear-gradient(135deg,var(--pink),var(--hot));color:var(--ink);border-color:var(--pale)}
 :focus-visible{outline:2px solid var(--pale);outline-offset:2px}
@@ -100,14 +101,19 @@ footer{margin-top:22px;text-align:center;color:var(--mute);font-size:12.5px}
 <main>
 <section class="glass panel" aria-label="Pengaturan">
   <h2><b>設定</b>Pengaturan</h2>
-  <div class="seg" role="group" aria-label="Jenis simbol">
+  <div class="seg" id="modes" role="group" aria-label="Jenis simbol">
     <button data-mode="braille" aria-pressed="true">Braille</button>
     <button data-mode="block" aria-pressed="false">Blok</button>
     <button data-mode="ascii" aria-pressed="false">ASCII</button>
     <button data-mode="custom" aria-pressed="false">Simbol</button>
     <button data-mode="emoji" aria-pressed="false">Emoji</button>
   </div>
-  <div class="row"><label for="cols">Lebar (karakter)<output id="o_cols"></output></label><input id="cols" type="range" min="20" max="300" step="1" value="90"></div>
+  <div class="row"><span class="lab">Tujuan salinan</span>
+    <div class="seg d2" id="dests" role="group" aria-label="Tujuan salinan"><button data-dest="default" aria-pressed="true">Default</button><button data-dest="wa" aria-pressed="false">WhatsApp</button></div></div>
+  <div class="row wa hide"><label for="wamax">Maks. karakter per baris<output id="o_wamax"></output></label><input id="wamax" type="range" min="8" max="60" step="1" value="26">
+    <div class="chips"><button class="chip" id="bTest">Salin baris uji</button></div>
+    <p class="hint">Hasil terbaik di WhatsApp: Braille atau Emoji. Tempel "baris uji" di WhatsApp: kalau terpecah jadi dua baris, kecilkan angkanya. Karakter * _ ~ ` dibuang otomatis karena WhatsApp menjadikannya format teks.</p></div>
+  <div class="row"><label for="cols">Lebar (karakter)<output id="o_cols"></output></label><input id="cols" type="range" min="8" max="300" step="1" value="90"></div>
   <div class="row"><label for="ca">Rasio sel lebar:tinggi<output id="o_ca"></output></label><input id="ca" type="range" min="0.3" max="1.2" step="0.01" value="0.5"></div>
   <div class="row"><label for="br">Kecerahan<output id="o_br"></output></label><input id="br" type="range" min="-0.5" max="0.5" step="0.01" value="0"></div>
   <div class="row"><label for="ct">Kontras<output id="o_ct"></output></label><input id="ct" type="range" min="0.5" max="2.5" step="0.01" value="1"></div>
@@ -173,7 +179,8 @@ const ASCII=" .'`^\",:;Il!i><~+_-?][}{1)(|\\/tfjrxnuvczXYUJCLQ0OZmwqpdbkhao*#MW&
 const ESETS={kotak:"🟥🟧🟨🟩🟦🟪🟫⬛⬜",campur:"🟥🟧🟨🟩🟦🟪🟫⬛⬜❤️🧡💛💚💙💜🤎🖤🤍🍎🍊🍋🍏🫐🍇🍓🍑🍒🌸🌼🌿🌊🌙⭐🔥❄️🍫🍄🐷🐥🐸"};
 const MODE_CA={braille:.5,block:.5,ascii:.5,custom:.5,emoji:1};
 const MODE_NAME={braille:"Braille 2×4 titik",block:"Setengah blok",ascii:"ASCII terukur",custom:"Simbol kustom",emoji:"Mosaik emoji"};
-const S={src:null,w:0,h:0,mode:"braille",cells:null,cols:0,rows:0,colors:null,text:"",lut:{},emo:{}};
+const WA_MAX={braille:26,block:26,ascii:26,custom:26,emoji:14};
+const S={src:null,w:0,h:0,mode:"braille",dest:"default",cells:null,cols:0,rows:0,colors:null,text:"",lut:{},emo:{}};
 const clamp=(v,a=0,b=1)=>v<a?a:v>b?b:v;
 const val=id=>+$("#"+id).value, chk=id=>$("#"+id).checked;
 const seg=s=>window.Intl&&Intl.Segmenter?[...new Intl.Segmenter().segment(s)].map(x=>x.segment):Array.from(s);
@@ -237,7 +244,7 @@ const BR=[[1,8],[2,16],[4,32],[64,128]];
 
 function convert(){
   const mode=S.mode,light=chk("light"),flip=light!==chk("invert"),tone=toneFn();
-  const cols=val("cols"),ca=val("ca"),rows=Math.max(1,Math.round(cols*S.h/S.w*ca));
+  let cols=val("cols");if(S.dest==="wa")cols=Math.min(cols,val("wamax"));const ca=val("ca"),rows=Math.max(1,Math.round(cols*S.h/S.w*ca));
   const cells=new Array(rows),wantColor=chk("color")&&mode!=="emoji";
   let colors=null;
   if(wantColor||mode==="emoji")colors=scaled(cols,rows,light);
@@ -262,11 +269,20 @@ function convert(){
         if(!e){let bd=1e12;for(const p of pal.list){const dr=R-p.rgb[0],dg=G-p.rgb[1],db=B-p.rgb[2],dd=.3*dr*dr+.59*dg*dg+.11*db*db;if(dd<bd){bd=dd;e=p.c}}pal.cache.set(key,e)}
         r[x]=e}cells[y]=r}
   }else{
-    const set=mode==="ascii"?ASCII:($("#chars").value.trim()?$("#chars").value:" █"),lut=symbolLUT(set);
+    let set=mode==="ascii"?ASCII:($("#chars").value.trim()?$("#chars").value:" █");
+    if(S.dest==="wa")set=set.replace(/[*_~`]/g,"");
+    if(!set.trim())set=" █";
+    const lut=symbolLUT(set);
     const d=scaled(cols,rows,light),g=lumaGrid(d,cols*rows,flip,tone);
     for(let y=0;y<rows;y++){const r=new Array(cols);for(let x=0;x<cols;x++)r[x]=lut[Math.round(g[y*cols+x]*255)];cells[y]=r}
   }
-  Object.assign(S,{cells,cols,rows,ca,colors:wantColor?colors:null,light,text:cells.map(r=>r.join("")).join("\n")});
+  Object.assign(S,{cells,cols,rows,ca,colors:wantColor?colors:null,light,text:buildText(cells)});
+}
+
+function buildText(cells){
+  // WhatsApp: spasi biasa diganti braille kosong (U+2800) agar tidak dipangkas dan tidak memicu format daftar/kutipan
+  const wa=S.dest==="wa"&&S.mode!=="emoji";
+  return cells.map(r=>r.map(c=>wa&&c===" "?"\u2800":c).join("")).join("\n");
 }
 
 function draw(cv,cw,ch){
@@ -302,7 +318,7 @@ function render(){
 }
 function stats(){
   const photo=S.w/S.h,res=S.cols*S.ca/S.rows,diff=Math.abs(res/photo-1)*100;
-  const rows=[["Foto asli",`${S.w} × ${S.h} px`],["Grid hasil",`${S.cols} × ${S.rows} karakter`],["Rasio foto",photo.toFixed(4)],["Rasio hasil",res.toFixed(4)],["Selisih rasio",diff.toFixed(2)+"%"],["Jumlah karakter",(S.cols*S.rows).toLocaleString("id-ID")],["Ukuran PNG",`${S.w} × ${S.h} px (sama dengan foto)`]];
+  const rows=[["Foto asli",`${S.w} × ${S.h} px`],["Grid hasil",`${S.cols} × ${S.rows} karakter`],["Rasio foto",photo.toFixed(4)],["Rasio hasil",res.toFixed(4)],["Selisih rasio",diff.toFixed(2)+"%"],["Jumlah karakter",(S.cols*S.rows).toLocaleString("id-ID")],["Tujuan salinan",S.dest==="wa"?`WhatsApp (maks. ${val("wamax")} per baris)`:"Default"],["Ukuran PNG",`${S.w} × ${S.h} px (sama dengan foto)`]];
   $("#stats").innerHTML=rows.map(r=>`<div><span>${r[0]}</span><b>${r[1]}</b></div>`).join("");
 }
 
@@ -330,10 +346,17 @@ $("#drop").addEventListener("keydown",e=>{if(e.key==="Enter"||e.key===" "){e.pre
 addEventListener("paste",e=>{const it=[...(e.clipboardData?.items||[])].find(i=>i.type.startsWith("image/"));if(it)loadFile(it.getAsFile())});
 
 /* ---------- kontrol ---------- */
-function labels(){["cols","ca","br","ct","ga","thr"].forEach(id=>{$("#o_"+id).textContent=$("#"+id).value})}
+function labels(){["cols","ca","br","ct","ga","thr","wamax"].forEach(id=>{$("#o_"+id).textContent=$("#"+id).value})}
 function vis(){document.querySelectorAll(".emoc").forEach(e=>e.classList.toggle("hide",!(S.mode==="emoji"&&$("#eset").value==="kustom")))}
+function setDest(d){
+  S.dest=d;document.querySelectorAll("#dests button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.dest===d));
+  document.querySelectorAll(".wa").forEach(e=>e.classList.toggle("hide",d!=="wa"));
+  if(d==="wa"){$("#wamax").value=WA_MAX[S.mode];$("#cols").value=WA_MAX[S.mode]}
+  labels();schedule();
+}
 function setMode(m){
-  S.mode=m;document.querySelectorAll(".seg button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.mode===m));
+  S.mode=m;document.querySelectorAll("#modes button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.mode===m));
+  if(S.dest==="wa"){$("#wamax").value=WA_MAX[m];$("#cols").value=WA_MAX[m]}
   $("#ca").value=MODE_CA[m];
   const bin=m==="braille"||m==="block";
   document.querySelectorAll(".bin").forEach(e=>e.classList.toggle("hide",!bin));
@@ -343,8 +366,12 @@ function setMode(m){
   document.querySelectorAll(".col").forEach(e=>e.classList.toggle("hide",m==="emoji"));
   $("#mode_lbl").textContent=MODE_NAME[m];labels();schedule();
 }
-document.querySelectorAll(".seg button").forEach(b=>b.onclick=()=>setMode(b.dataset.mode));
-document.querySelectorAll("input[type=range],input[type=checkbox],#chars,#eset,#emojis").forEach(e=>e.addEventListener("input",()=>{vis();labels();schedule()}));
+document.querySelectorAll("#modes button").forEach(b=>b.onclick=()=>setMode(b.dataset.mode));
+document.querySelectorAll("#dests button").forEach(b=>b.onclick=()=>setDest(b.dataset.dest));
+$("#bTest").onclick=async()=>{const n=val("wamax"),u=S.mode==="emoji"?"🟥":"⣿";
+  try{await navigator.clipboard.writeText(u.repeat(n));toast(`Baris uji ${n} karakter disalin. Tempel di WhatsApp: harus tetap satu baris.`)}catch{toast("Gagal menyalin baris uji")}};
+$("#wamax").addEventListener("input",()=>{$("#cols").value=val("wamax");labels();schedule()});
+document.querySelectorAll("input[type=range],input[type=checkbox],#chars,#eset,#emojis").forEach(e=>e.addEventListener("input",()=>{if(S.dest==="wa"&&val("cols")>val("wamax"))$("#cols").value=val("wamax");vis();labels();schedule()}));
 $("#chips").addEventListener("click",e=>{
   const b=e.target.closest("button");if(!b)return;const t=$("#emojis");
   if(b.dataset.clear)t.value="";else t.value=[...new Set(seg(t.value+b.dataset.add))].join("");
